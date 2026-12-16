@@ -1,0 +1,24 @@
+{
+    // Start weatherClock.py with the VS Code Python debugger (Python extension / debugpy).
+    // cwd must be the repo folder: settings.json and locales/ are opened with relative paths.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "WeatherClock",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/weatherClock.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "WeatherClock (debug logging)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/weatherClock.py",
+            "args": ["-l", "Debug"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

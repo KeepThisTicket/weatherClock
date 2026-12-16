@@ -1,2 +1,5 @@
 .idea/
 *test.json
+
+# Visual Studio
+.vs/
