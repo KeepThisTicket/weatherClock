@@ -24,9 +24,11 @@ path = os.path.dirname(os.path.realpath(__file__))
 
 
 print("Starting WeatherClock...")
+usage = ('usage:\nweatherClock.py [-a|--apikey] <YourApiKey> [-l|--loglevel] [Debug|Info|Warn|Error]\n'
+         '                [-n|--latitude] <Latitude> [-s|--longitude] <Longitude> [-u|--units] [metric|imperial]')
 try:
-    options, remaining = getopt.getopt(sys.argv[1:], 'a:l:h', [
-        "apikey=", "loglevel=", "latitude=", "longitude=" "help"])
+    options, remaining = getopt.getopt(sys.argv[1:], 'a:l:n:s:u:h', [
+        "apikey=", "loglevel=", "latitude=", "longitude=", "units=", "help"])
     if remaining:
         print(f"Remaining arguments will not be used:{remaining}")
     if options:
@@ -80,12 +82,12 @@ try:
             else:
                 raise ValueError("[-u|--units] must be one of: metric, imperial")
         elif opt in ['-h', '--help']:
-            print('usage:\nweatherClock.py [-a|--apikey] <YourApiKey> [[-l|--loglevel] [Debug|Info|Warn|Error]|]')
+            print(usage)
             exit(0)
         else:
             print(f"Parameter unused: {opt}={arg}")
 except getopt.GetoptError:
-    print('usage:\nweatherClock.py [-a|--apikey] <YourApiKey> [[-l|--loglevel] [Debug|Info|Warn|Error]|]')
+    print(usage)
     raise ValueError("Missing one or more parameters.")
 
 try:
@@ -116,7 +118,7 @@ try:
         temperature_text_vert_spacing = int(settings.get('TemperatureTextVertSpacing'))
         temperature_text_horz_spacing = int(settings.get('TemperatureTextHorzSpacing'))
         temperature_text_font_size = int(settings.get('TemperatureTextFontSize'))
-        weather_text_description_font_size = int(settings.get('WeatherTextDataFontSize'))
+        weather_text_description_font_size = int(settings.get('WeatherTextDescriptionFontSize'))
         weather_text_data_font_size = int(settings.get('WeatherTextDataFontSize'))
         # determines radius for user touch when going into hourly detail mode
         hourly_touch_size = int(settings.get('HourlyTouchSize'))
@@ -141,6 +143,9 @@ except FileNotFoundError:
 if not api_key:
     raise ValueError("No ApiKey given. Use ApiKey in settings.json or use parameter: [-a|--apikey].")
 
+if not log_level:
+    log_level = 'Information'
+
 if log_level.lower() == 'debug':
     logging.basicConfig(format='%(levelname)s: %(message)s', level=logging.DEBUG)
 elif log_level.lower() == 'info' or log_level.lower() == 'information':
@@ -160,6 +165,19 @@ if units:
 else:
     logging.info(f"Units not set. OpenWeatherMap.org defaults to 'standard'.")
 url = f'http://api.openweathermap.org/data/2.5/onecall?{url_params}'
+
+# OpenWeatherMap returns wind speed in m/s for metric and standard units, and in mph for imperial
+if units and units.lower() == 'imperial':
+    wind_unit = " mph"
+else:
+    wind_unit = " km/h"
+
+
+def wind_speed(speed):
+    if units and units.lower() == 'imperial':
+        return round(speed, 1)
+    return round(speed * 3.6, 1)  # m/s -> km/h
+
 
 weatherUpdatePeriod = 10
 
@@ -334,7 +352,7 @@ def get_mouse_click_coordinate(x, y):
         weatherText.write("Wind", align="right", font=("Verdana", weather_text_description_font_size, "bold"))
 
         weatherText.goto(weather_text_data + global_x_shift, -weather_text_vert_spacing * 3 + global_y_shift)
-        weatherText.write(str(data["hourly"][hours_ahead]["wind_speed"]) + " km/h",
+        weatherText.write(str(wind_speed(data["hourly"][hours_ahead]["wind_speed"])) + wind_unit,
                           align="left", font=("Verdana", weather_text_data_font_size, "bold"))
 
         weatherText.hideturtle()
@@ -391,7 +409,7 @@ def update_forecast():
 
         temp_array[num] = data["hourly"][num]["temp"]
         temp_feel_array[num] = data["hourly"][num]["feels_like"]
-        wind_array[num] = data["hourly"][num]["wind_speed"]      
+        wind_array[num] = wind_speed(data["hourly"][num]["wind_speed"])
         id_array[num] = data["hourly"][num]["weather"][0]["id"]
 
         path_theme = os.path.join(path, theme)
@@ -595,7 +613,7 @@ while running:
                         if (i in range(1,6)):
                             bg_windtext[i-1].clear()
                             bg_windtext[i-1].penup()
-                            kmh = " km/h"
+                            kmh = wind_unit
                             if (wind_text_no_measure_text):
                                 kmh = ""
                             bg_windtext[i-1].goto(hour_x[i-1] + temperature_text_horz_spacing +  x_shift + wind_text_right_shift + global_x_shift, hour_y[i-1] + temperature_text_vert_spacing + y_shift + global_y_shift)
