@@ -17,6 +17,7 @@ try:
     from pynput.mouse import Controller as MController
 except ImportError:
     print("Install python 'pynput' module")
+    sys.exit(1)
 import gettext
 #from gettext import gettext
 #from gettext import dgettext #Can't use because it don't generate lose error.pot/ logging.pot files
@@ -52,7 +53,7 @@ try:
     log_level = None
     latitude = None
     longitude = None
-    units = "metric"
+    units = None
     temperature_values = False 
     wind_values = False
     use_hour24 = False
@@ -278,9 +279,9 @@ weatherDividerPen = turtle.Turtle()
 weatherDividerPen.hideturtle()
 
 degree_sign = u" \N{DEGREE SIGN}"
-if units.lower() == "imperial":
+if units and units.lower() == "imperial":
     degree_sign += "F"  #Fahrenheit
-elif units.lower() == "metric":
+elif units and units.lower() == "metric":
     degree_sign += "C"  #Celsius
 else:
     degree_sign += "K"  #Kelvin
