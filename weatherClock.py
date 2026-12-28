@@ -421,6 +421,12 @@ def update_forecast():
         else:
             logging.error("Invalid weather ID")
 
+        # the OpenWeatherMap icon code ends with "n" at night; a theme without night icons keeps the day icon
+        if data["hourly"][num]["weather"][0]["icon"].endswith("n"):
+            night_image = idImage_array[num].replace("d@2x.gif", "n@2x.gif")
+            if os.path.isfile(night_image):
+                idImage_array[num] = night_image
+
     logging.debug(temp_array)
     logging.debug(id_array)
     logging.debug(idImage_array)
@@ -562,9 +568,9 @@ while running:
                     j = 12 - abs(i - hour_cursor)
                 else:
                     j = i - hour_cursor
-                if(idImage_array[j] != idImage_array_was[j]):
+                if(idImage_array[j] != idImage_array_was[i-1]):  # remembered per clock position
                     bg_hour[i-1].shape(idImage_array[j])
-                    idImage_array_was[j] = idImage_array[j]
+                    idImage_array_was[i-1] = idImage_array[j]
                     
                 if ((needUpdate) or (temp_array[j] != temp_array_was[j]) or (temp_feel_array[j] != temp_feel_array_was[j]) or
                         (wind_array[j] != wind_array_was[j])):
@@ -573,16 +579,17 @@ while running:
                         bg_hourtext[i-1].penup()
                         x_shift = 0
                         y_shift = 0
-                        if (("04d@2x.gif" in idImage_array[j]) or ("02d@2x.gif" in idImage_array[j])):
+                        icon_code = os.path.basename(idImage_array[j])[:2]  # same position for day and night icons
+                        if icon_code in ("02", "04"):
                             x_shift = -7
                             y_shift = -8
-                        if ("11d@2x.gif" in idImage_array[j]):
+                        if icon_code == "11":
                             x_shift = -9
                             y_shift = 3
-                        if (("09d@2x.gif" in idImage_array[j]) or  ("10d@2x.gif" in idImage_array[j])):
+                        if icon_code in ("09", "10"):
                             x_shift = -6
                             y_shift = 3
-                        if ("03d@2x.gif" in idImage_array[j]):
+                        if icon_code == "03":
                             x_shift = -3
                             y_shift = -5
                         if (temp_array[j] < 10):
