@@ -58,11 +58,11 @@ try:
     divider_start = -125
     divider_end = 275
     hour_hand = 100
-    hour_hand_color = "white"
+    hour_color = "white"
     minute_hand = 170
-    minute_hand_color = "yellow"
+    minute_color = "yellow"
     second_hand = 75
-    second_hand_color = "gray"
+    second_color = "gray"
     wind_text_left_shift = 50
     wind_text_right_shift = 65
     wind_text_no_measure_text = False
