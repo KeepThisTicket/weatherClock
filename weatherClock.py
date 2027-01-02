@@ -238,6 +238,7 @@ def wind_speed(speed):
 
 ini_done = False
 weatherUpdatePeriod = 10
+weather_period_was = None  # hour and part of the hour of the last weather update
 current_hour12 = 0
 current_hour24 = 0
 current_meridiem = ""
@@ -632,14 +633,12 @@ while running:
 
         current_dt = datetime.now()
         s = int(current_dt.strftime("%S"))
-        if s == 0 or ini_done == False:
-            m = int(current_dt.strftime("%M"))
-        if m == 0 or ini_done == False:
-            current_hour12 = int(current_dt.strftime("%I"))
-            current_hour24 = int(current_dt.strftime("%H"))
-            current_meridiem = current_dt.strftime('%p')
-            h = current_hour12
-            tomorrow_date = current_dt + timedelta(days=1)
+        m = int(current_dt.strftime("%M"))
+        current_hour12 = int(current_dt.strftime("%I"))
+        current_hour24 = int(current_dt.strftime("%H"))
+        current_meridiem = current_dt.strftime('%p')
+        h = current_hour12
+        tomorrow_date = current_dt + timedelta(days=1)
 
         if use_hour24:
             logging.debug(f"{str(current_hour24)}:{str(m)}:{str(s)}")
@@ -647,7 +646,10 @@ while running:
             logging.debug(f"{str(current_hour12)}:{str(m)}:{str(s)} " + current_meridiem)
 
         # every x minutes, fetch new weather data
-        if (m % weatherUpdatePeriod == 0 and s == 0) or ini_done == False:
+        # don't wait for second 0: a loop takes a bit more than a second, so it can be skipped
+        weather_period = (current_hour24, m // weatherUpdatePeriod)
+        if weather_period != weather_period_was:
+            weather_period_was = weather_period
             data = get_hourly(latitude, longitude, api_key, units)
             #logging.debug(_d("logging","** FETCHED NEW DATA **"))
             logging.debug(_("** FETCHED NEW DATA **"))
