@@ -2,7 +2,7 @@
 import time
 import turtle
 import math
-import requests
+from owm_forecast import get_hourly
 import json
 import logging
 import sys
@@ -223,12 +223,8 @@ for l in language_list:
 del language_list, lang, enc, ext, lang_now, lang_new
 #endregion
 
-url_params = f'lat={latitude}&lon={longitude}&exclude=current,minutely,daily,alerts,flags&appid={api_key}'
-if units:
-    url_params += f"&units={units}"
-else:
+if not units:
     logging.info("Units not set. OpenWeatherMap.org defaults to 'standard'.")
-url = f'http://api.openweathermap.org/data/2.5/onecall?{url_params}'
 
 # OpenWeatherMap returns wind speed in m/s for metric and standard units, and in mph for imperial
 if units and units.lower() == 'imperial':
@@ -260,12 +256,7 @@ id_array = [0] * 12
 idImage_array = [""] * 12
 idImage_array_was = [""] * 12
 
-res = requests.get(url)
-if res.ok:
-    data = res.json()
-else:
-    data = None
-    res.raise_for_status()
+data = get_hourly(latitude, longitude, api_key, units)
 
 logging.debug(data)
 
@@ -669,8 +660,7 @@ while running:
 
         # every x minutes, fetch new weather data
         if (m % weatherUpdatePeriod == 0 and s == 0) or ini_done == False:
-            res = requests.get(url)
-            data = res.json()
+            data = get_hourly(latitude, longitude, api_key, units)
             #logging.debug(_d("logging","** FETCHED NEW DATA **"))
             logging.debug(_("** FETCHED NEW DATA **"))
             update_forecast()
