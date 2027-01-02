@@ -166,9 +166,7 @@ weatherUpdatePeriod = 10
 temp_array = [0] * 12
 temp_feel_array = [0] * 12
 wind_array = [0] * 12
-temp_array_was = [0] * 12
-temp_feel_array_was = [0] * 12
-wind_array_was = [0] * 12
+overlay_was = [None] * 12  # last drawn temperature and wind, per clock position
 id_array = [0] * 12
 idImage_array = [""] * 12
 idImage_array_was = [""] * 12
@@ -566,9 +564,10 @@ while running:
                     bg_hour[i-1].shape(idImage_array[j])
                     idImage_array_was[j] = idImage_array[j]
                     
-                if ((needUpdate) or (temp_array[j] != temp_array_was[j]) or (temp_feel_array[j] != temp_feel_array_was[j]) or
-                        (wind_array[j] != wind_array_was[j])):
-                    if (temperature_values):
+                # the position of the text depends on the icon
+                overlay = (temp_array[j], temp_feel_array[j], wind_array[j], idImage_array[j])
+                if ((needUpdate) or (overlay != overlay_was[i-1])):
+                    if (temperature_values or wind_values):
                         bg_hourtext[i-1].clear()
                         bg_hourtext[i-1].penup()
                         x_shift = 0
@@ -587,6 +586,7 @@ while running:
                             y_shift = -5
                         if (temp_array[j] < 10):
                             x_shift = x_shift + 4
+                    if (temperature_values):
                         bg_hourtext[i-1].goto(hour_x[i-1] + temperature_text_horz_spacing + x_shift - 20 + global_x_shift, hour_y[i-1] + temperature_text_vert_spacing + y_shift + global_y_shift)
                         v = int(round(temp_array[j]))
                         v2 = int(round(temp_feel_array[j]))
@@ -605,9 +605,7 @@ while running:
                             bg_windtext[i-1].penup()
                             bg_windtext[i-1].goto(hour_x[i-1] + temperature_text_horz_spacing +  x_shift - wind_text_left_shift + global_x_shift, hour_y[i-1] + temperature_text_vert_spacing + y_shift + global_y_shift)
                             bg_windtext[i-1].write(str(wind_array[j]), align="right", font=("Verdana", temperature_text_font_size, ""))
-                temp_array_was[j] = temp_array[j]
-                temp_feel_array_was[j] = temp_feel_array[j]
-                wind_array_was[j] = wind_array[j]                    
+                overlay_was[i-1] = overlay
 
         wn.update()
 
