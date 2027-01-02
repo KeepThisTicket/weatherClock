@@ -11,8 +11,6 @@ import locale
 import getopt
 from datetime import datetime, timedelta
 try:
-    from pynput.keyboard import Key
-    from pynput.keyboard import Controller as KController
     #from pynput.mouse import Button # not used
     from pynput.mouse import Controller as MController
 except ImportError:
@@ -28,7 +26,6 @@ lang_translations.install()
 _ = lang_translations.gettext
 #_d = dgettext
 
-keyboard = KController()
 mouse = MController()
 
 # move the mouse in the topleft corner - it look better than it would be "in front of"
@@ -612,18 +609,9 @@ def draw_clock(hour, minute, second, pen):
     
     return pen
 
-# makes the program fullscreen when you launch it
-keyboard.press(Key.alt)
-keyboard.press(Key.f11)
-time.sleep(0.05)
-keyboard.release(Key.f11)
-keyboard.release(Key.alt)
-time.sleep(1)   
-
 canvas = wn.getcanvas()
 top_window = canvas.winfo_toplevel()
 running = True
-# wn.onkeypress(fun=exit(), key='q')
 
 
 def on_close():
@@ -632,7 +620,9 @@ def on_close():
 
 
 top_window.protocol("WM_DELETE_WINDOW", on_close)
-top_window.overrideredirect(True)
+# fullscreen through the window manager, this also works on Wayland
+top_window.attributes("-fullscreen", True)
+wn.onkeypress(on_close, "Escape")
 wn.listen()
 
 #def main():
