@@ -53,13 +53,28 @@ def build_hourly(current, slots, now, hours):
             "feels_like": _interpolate(points, dt, "main", "feels_like"),
             "wind_speed": _interpolate(points, dt, "wind", "speed"),
             "pop": slot.get("pop", 0),
-            "weather": (current if i == 0 else slot)["weather"],
+            "weather": current["weather"] if i == 0 else _day_or_night(slot["weather"], dt, current),
         }
         rain = slot.get("rain", {}).get("3h")
         if rain:
             item["rain"] = {"1h": round(rain / 3, 2)}
         hourly.append(item)
     return hourly
+
+
+def _day_or_night(weather, dt, current):
+    """Set the last letter of the icon code ("d" or "n") for this hour.
+
+    The letter of a slot belongs to its own "dt", up to 3 hours later.
+    """
+    sun = current.get("sys", {})
+    sunrise, sunset = sun.get("sunrise"), sun.get("sunset")
+    if not sunrise or not sunset:  # polar day or night
+        return weather
+    # Today's times are close enough for the first hours of tomorrow
+    is_day = (dt - sunrise) % (24 * HOUR) < sunset - sunrise
+    letter = "d" if is_day else "n"
+    return [dict(item, icon=item["icon"][:-1] + letter) for item in weather]
 
 
 def _interpolate(points, dt, group, key):
