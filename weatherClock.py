@@ -2,7 +2,7 @@
 import time
 import turtle
 import math
-import requests
+from owm_forecast import get_hourly
 import json
 import logging
 import sys
@@ -154,12 +154,8 @@ else:
     raise ValueError("LogLevel (--loglevel) must be one of: [Debug|Info|Information|Warn|Warning|Error]")
 
 
-url_params = f'lat={latitude}&lon={longitude}&exclude=current,minutely,daily,alerts,flags&appid={api_key}'
-if units:
-    url_params += f"&units={units}"
-else:
+if not units:
     logging.info(f"Units not set. OpenWeatherMap.org defaults to 'standard'.")
-url = f'http://api.openweathermap.org/data/2.5/onecall?{url_params}'
 
 weatherUpdatePeriod = 10
 
@@ -174,12 +170,7 @@ idImage_array = [""] * 12
 idImage_array_was = [""] * 12
 hour_cursor = int(time.strftime('%I'))
 
-res = requests.get(url)
-if res.ok:
-    data = res.json()
-else:
-    data = None
-    res.raise_for_status()
+data = get_hourly(latitude, longitude, api_key, units)
 
 logging.debug(data)
 
@@ -546,8 +537,7 @@ while running:
         
         # every x minutes, fetch new weather data
         if m % weatherUpdatePeriod == 0 and s == 0:
-            res = requests.get(url)
-            data = res.json()
+            data = get_hourly(latitude, longitude, api_key, units)
             logging.debug("** FETCHED NEW DATA **")
             needUpdate = True
 
